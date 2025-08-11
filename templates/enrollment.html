@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enroll in a Block</title>
+    <style>
+        body {
+            background-color: lightblue;
+            font-family: Arial, sans-serif;
+        }
+        h1, h2, h3 {
+            color: #333;
+        }
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 50%;
+            margin: 20px auto;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            margin: 5px 0;
+        }
+        .course-list {
+            background-color: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 50%;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Enroll in a Block</h1>
+
+    {% if blocks %}
+        <form action="{% url 'enroll' %}" method="post">
+            {% csrf_token %}
+            <ul class="course-list">
+                {% for block in blocks %}
+                    <li>
+                        <label>
+                            <input type="radio" name="block_id" value="{{ block.id }}">
+                            Block ID: {{ block.id }} - {{ block.course_name }}
+                        </label>
+                    </li>
+                {% endfor %}
+            </ul>
+            <button type="submit">Enroll</button>
+        </form>
+    {% else %}
+        <p>No blocks available for your program.</p>
+    {% endif %}
+
+    <form action="" method="get">
+        <a href="{% url 'login' %}" data-page="student">Return To Login</a>
+    </form>
+</body>
+</html>

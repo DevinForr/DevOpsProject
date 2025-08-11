@@ -1,0 +1,30 @@
+"""
+URL configuration for MiniProject project.
+
+The `urlpatterns` list routes URLs to views. For more information please see:
+    https://docs.djangoproject.com/en/5.1/topics/http/urls/
+Examples:
+Function views
+    1. Add an import:  from my_app import views
+    2. Add a URL to urlpatterns:  path('', views.home, name='home')
+Class-based views
+    1. Add an import:  from other_app.views import Home
+    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
+Including another URLconf
+    1. Import the include() function: from django.urls import include, path
+    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
+"""
+from django.contrib import admin
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', views.login, name = 'login'),
+    path('student_home', views.student_home, name = 'student_home'),
+    path('instructor_home', views.instructor_home, name = 'instructor_home'),
+    path('instructor_block', views.instructor_block, name = 'instructor_block'),
+    path('enrollment', views.enrollment, name = 'enrollment'),
+    path('create_block/', views.create_block, name='create_block'),
+    path('add_course/', views.add_course_to_block, name='add_course_to_block'),
+]

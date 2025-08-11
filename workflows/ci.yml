@@ -1,0 +1,41 @@
+name: CI Build & Update GitOps
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build_and_publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python (optional tests)
+        uses: actions/setup-python@v4
+        with: python-version: '3.11'
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v4
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-app:${{ github.sha }}
+          secrets: |
+            DOCKERHUB_USERNAME=${{ secrets.DOCKERHUB_USERNAME }}
+            DOCKERHUB_TOKEN=${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Update gitops repo image tag
+        env:
+          GITOPS_REPO: https://github.com/DevinForr/DevOpsProject
+          GITOPS_PAT: ${{ secrets.GITOPS_REPO_PAT }}
+          NEW_TAG: ${{ github.sha }}
+        run: |
+          git clone https://x-access-token:${GITOPS_PAT}@github.com/DevinForr/DevOpsProject.git /tmp/gitops
+          cd /tmp/gitops/charts/my-app
+          # use yq or sed to update values.yaml
+          yq e '.image.tag = env(NEW_TAG)' -i values.yaml
+          git config user.email "ci@github.com"
+          git config user.name "CI Bot"
+          git add values.yaml
+          git commit -m "ci: bump image to $NEW_TAG"
+          git push origin main
